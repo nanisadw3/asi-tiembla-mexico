@@ -82,3 +82,8 @@ for s in 0 1 2; do .venv/bin/python modelo/entrenar.py $s; done   # tres modelos
 
 Proyecto independiente y sin fines de lucro de [Iñaki Sobera](https://inakisobera.me). No pertenece al
 SSN ni a la UNAM.
+
+## Licencia
+
+El código y los pesos del modelo están bajo la [licencia MIT](LICENSE). Los datos de terceros (señal,
+catálogos, mapa, relieve y placas) conservan las condiciones de sus fuentes, citadas arriba.
