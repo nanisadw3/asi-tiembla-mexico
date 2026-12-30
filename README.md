@@ -3,7 +3,7 @@
 Una red neuronal entrenada desde cero escucha en vivo un sismómetro de Ciudad Universitaria, desde
 una Raspberry Pi. Un mapa 3D muestra cada sismo a su profundidad real y te deja escucharlo.
 
-**En vivo: [sismos.inakisobera.me](https://sismos.inakisobera.me)**
+**En vivo: [sismos.inakisobera.me](https://sismos.inakisobera.me)** · [Video (7 min)](https://youtu.be/20wAMk9Y5WI)
 
 > **Esto no es una alerta sísmica.** La señal llega con varios segundos de retraso. Ante un sismo,
 > sigue los avisos oficiales.
