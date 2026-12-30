@@ -1,0 +1,12 @@
+[Unit]
+Description=Así tiembla México: túnel de Cloudflare a sismos.inakisobera.me
+After=network-online.target sismos.service
+
+[Service]
+ExecStart=%h/Documents/sismos-mx/bin/cloudflared tunnel --no-autoupdate --config %h/.cloudflared/sismos.yml run
+Restart=always
+RestartSec=10
+CPUQuota=80%
+
+[Install]
+WantedBy=default.target

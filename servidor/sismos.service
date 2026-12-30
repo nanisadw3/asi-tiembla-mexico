@@ -1,0 +1,18 @@
+[Unit]
+Description=Así tiembla México: señal en vivo, IA y página (solo 127.0.0.1:8095)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/Documents/sismos-mx
+ExecStart=%h/Documents/sismos-mx/.venv/bin/python -m uvicorn servidor.app:app --host 127.0.0.1 --port 8095 --no-access-log --proxy-headers
+Environment=PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 MALLOC_ARENA_MAX=2 MPLBACKEND=Agg
+Restart=always
+RestartSec=10
+# Topes para no quitarle recursos a otros servicios de la misma Raspberry Pi.
+MemoryHigh=700M
+MemoryMax=1G
+CPUQuota=150%
+Nice=10
+
+[Install]
+WantedBy=default.target

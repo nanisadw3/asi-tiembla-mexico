@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Así tiembla México</title>
+<meta name="description" content="Una IA que corre en una Raspberry Pi escucha el suelo de Ciudad Universitaria y reconoce los sismos de México. No es una alerta sísmica.">
+<link rel="canonical" href="https://sismos.inakisobera.me/">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:url" content="https://sismos.inakisobera.me/">
+<meta property="og:title" content="Así tiembla México"><meta property="og:description" content="Mira y escucha cada sismo de México en 3D, con la señal en vivo de Ciudad Universitaria y una IA que aprendió a reconocerlos. No es una alerta sísmica.">
+<meta property="og:image" content="https://sismos.inakisobera.me/tarjeta.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mapa en 3D de los sismos de México, según su profundidad">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#10262c">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="salto" href="#pulso">Ir a la señal en vivo</a>
+<header class="barra">
+  <p class="aviso"><strong>Esto no es una alerta sísmica.</strong> <span>Ante un sismo, sigue los avisos oficiales.</span></p>
+  <p class="vivo" id="vivo" role="status"><i></i><span>Conectando con la estación</span></p>
+</header>
+<main>
+<section class="portada" id="mapa" aria-label="Mapa de sismos">
+  <canvas id="lienzo" aria-hidden="true"></canvas>
+  <div class="etiquetas" aria-hidden="true"><span id="et-cu">Ciudad Universitaria</span><span id="et-sismo"></span><span id="et-cerca"></span><b data-z="100">100 km</b><b data-z="200">200 km</b><b data-z="300">300 km bajo tierra</b></div>
+  <p class="globo" id="globo-mapa" hidden></p>
+  <div class="titular">
+    <h1 id="titulo" aria-label="Así tiembla México"><span>Así tiembla</span><span>México</span></h1>
+    <p>Cada punto es un sismo a su profundidad real. Tócalo para verlo llegar a la capital y escucharlo.</p>
+    <button type="button" id="ultimo" class="ultimo" hidden><span class="u-que" id="u-que"></span><strong id="u-mag"></strong><span id="u-lug"></span><small id="u-cu"></small></button>
+  </div>
+  <aside class="panel" aria-label="Explorar sismos">
+    <form id="filtros">
+      <label class="campo"><span>¿Cuánto tiembla cerca de ti?</span><select id="cerca"><option value="">Todo México</option></select></label>
+      <fieldset><legend>Periodo</legend><div class="opciones" id="periodo">
+        <label><input type="radio" name="p" value="1"><span>24 horas</span></label><label><input type="radio" name="p" value="7"><span>7 días</span></label><label><input type="radio" name="p" value="30"><span>30 días</span></label><label><input type="radio" name="p" value="365" checked><span>Un año</span></label><label><input type="radio" name="p" value="hist"><span>Los mayores desde 1900</span></label></div></fieldset>
+      <fieldset><legend>Profundidad</legend><div class="opciones" id="prof">
+        <label style="--c:#f7c948"><input type="checkbox" value="0" checked><span>Hasta 40 km</span></label><label style="--c:#f0288c"><input type="checkbox" value="1" checked><span>40 a 100 km</span></label><label style="--c:#8f7bff"><input type="checkbox" value="2" checked><span>Más de 100 km</span></label></div></fieldset>
+      <label class="campo mag-min"><span>Magnitud mínima <output id="mag-v">4.0</output></span><input type="range" id="mag" min="1" max="8" step="0.1" value="4"></label>
+    </form>
+    <div class="resumen"><p id="resumen" role="status">Cargando los sismos</p><button type="button" id="orden" class="liga">Ver primero los más fuertes</button></div>
+    <ol id="lista"></ol>
+  </aside>
+  <div class="tiempo"><button type="button" id="play" class="redondo" aria-label="Reproducir los sismos en orden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+    <div class="linea"><canvas id="historia" aria-hidden="true"></canvas><input type="range" id="cursor" min="0" max="1000" value="1000" aria-label="Fecha mostrada"><p><span id="t-ini"></span><strong id="t-hoy"></strong><span id="t-fin"></span></p></div>
+    <div class="zoom"><button type="button" id="mas" class="redondo" aria-label="Acercar el mapa">+</button><button type="button" id="menos" class="redondo" aria-label="Alejar el mapa">−</button></div></div>
+</section>
+
+<section class="hoy" id="hoy" aria-labelledby="h-tit">
+  <div class="h-txt"><h2 id="h-tit">Las últimas 24 horas</h2><p id="h-res">Cargando los reportes</p>
+    <div class="h-bot"><button type="button" class="boton" id="h-mapa" hidden>Verlos en el mapa</button><button type="button" class="boton sec" id="avisar" aria-pressed="false">Avisarme cuando haya otro</button></div><p class="nota" id="a-nota" role="status"></p></div>
+  <svg id="h-graf" role="group" aria-label="Sismos de las últimas 24 horas, por hora y magnitud"></svg>
+</section>
+
+<section class="ficha" id="ficha" aria-live="polite" aria-labelledby="f-tit">
+  <div class="f-datos">
+    <h2 id="f-tit">Elige un sismo</h2>
+    <p id="f-res">Toca un punto del mapa o uno de la lista para ver y escuchar cómo llegó a Ciudad Universitaria.</p>
+    <dl id="f-dl"></dl>
+    <button id="oir" class="boton" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>Escuchar el sismo</span></button>
+    <button id="compartir" type="button" class="liga">Copiar enlace a este sismo</button>
+    <p class="nota" id="f-nota"></p>
+  </div>
+  <div class="f-onda"><div class="f-ia" id="f-ia" hidden><strong></strong><span></span></div>
+    <canvas id="onda" role="img" aria-label="Movimiento del suelo y seguridad de la IA a lo largo del sismo"></canvas></div>
+</section>
+
+<section class="pulso" id="pulso" aria-labelledby="t-pul">
+  <div class="texto"><h2 id="t-pul">El suelo, en este momento</h2>
+  <p>La señal viene de un sismómetro en Ciudad Universitaria. La mayor parte es ruido: autos, pasos, viento. Cada cinco segundos, la IA escucha los últimos dos minutos y decide si parece un sismo.</p></div>
+  <canvas id="vivo-lienzo" role="img" aria-label="Señal del suelo en vivo"></canvas>
+  <div class="medidor"><p class="veredicto" id="veredicto">Esperando la señal</p>
+    <div class="barra-ia" id="barra-ia" aria-hidden="true"><i></i><b></b></div><p class="nota" id="medida"></p></div>
+</section>
+
+<section class="duelo" id="duelo" aria-labelledby="t-due">
+  <div class="texto"><h2 id="t-due">Lo que reconoce y lo que se le escapa</h2><p id="d-res">Cargando el examen</p></div>
+  <figure><svg id="grafica" role="img" aria-labelledby="d-res"></svg>
+  <figcaption class="leyenda"><span class="k-si">Reconocido</span><span class="k-no">Se le escapó</span></figcaption><p class="globo" id="globo" hidden></p></figure>
+</section>
+
+<section class="como" aria-labelledby="t-com">
+  <h2 id="t-com">Cómo funciona</h2>
+  <div class="cols">
+    <p><strong>Escucha.</strong> El sismómetro mide el movimiento del suelo 20 veces por segundo, en tres direcciones, y comparte la señal en internet.</p>
+    <p><strong>Reconoce.</strong> Una red neuronal pequeña, entrenada desde cero con sismos de México, separa los temblores del ruido de la ciudad.</p>
+    <p><strong>Se compara.</strong> Los catálogos sísmicos dicen qué tembló en realidad. Así se ve cuándo la IA acierta y cuándo no.</p>
+  </div>
+  <p class="limite">Con una sola estación, la IA puede decir que tembló, pero no dónde ni de qué magnitud. Esos datos vienen de los reportes sísmicos. La señal llega con varios segundos de retraso.</p>
+</section>
+</main>
+<div class="nuevo" id="nuevo" role="status" hidden><div><strong id="n-tit"></strong><p id="n-txt"></p></div><button type="button" class="boton" id="n-ver"></button><button type="button" class="n-x" id="n-cierra" aria-label="Cerrar el aviso">×</button></div>
+<footer>
+  <p>Señal: red <a href="https://doi.org/10.18715/GEOSCOPE.G">GEOSCOPE</a>, IPGP y EOST, estación UNM (CC BY 4.0), filtrada para esta página. Sismos: SSN (2026), Universidad Nacional Autónoma de México, Instituto de Geofísica, <a href="http://www.ssn.unam.mx">Servicio Sismológico Nacional</a>, y <a href="https://earthquake.usgs.gov">USGS</a>. Mapa: Natural Earth. Relieve: ETOPO1 (NOAA) y SRTM (NASA), por medio de Mapzen, con las alturas exageradas 9 veces; las profundidades de los sismos no se exageran. Placas: PB2002, Bird (2003).</p>
+  <p>Proyecto independiente y sin fines de lucro de Iñaki Sobera. No pertenece al SSN ni a la UNAM.</p>
+</footer>
+<script type="module" src="/src/main.js"></script>
+</body></html>

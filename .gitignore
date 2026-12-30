@@ -1,0 +1,30 @@
+.venv/
+__pycache__/
+node_modules/
+dist/
+bin/
+*.log
+*.pid
+*.pem
+
+# Señal descargada y archivos que el servicio vuelve a crear
+/datos/*
+!/datos/duelo.json
+!/datos/ondas/
+!/datos/partes/
+!/datos/dias/
+/datos/ondas/*
+/datos/partes/*
+/datos/dias/*
+!/datos/**/.gitkeep
+
+# Material que no es parte del proyecto
+/video/
+/web/video/
+/publicar/
+
+# Comparaciones con datos de prueba que no están en el repositorio
+/modelo/comparar.py
+/modelo/control.py
+/modelo/final.sh
+/modelo/umbral.py
